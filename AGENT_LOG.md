@@ -229,6 +229,56 @@ for the history. No open P1/P2 items.
 > mass for a process-only gain), or leave it manual and accept that each pass re-derives its own
 > proofs (which is what has kept it correct thirteen times). ⛔ **Not decided in this run.**
 
+> ## PRIORITY BLOCK W-16 — set by the weekly review 2026-11-29. Supersedes W-15's *active* clauses below. The standing rules are UNCHANGED and still binding: W-14.3's no-new-tally rule, W-14.4's 400-char heading cap, W-13.1's no-ranking rule, W-13.2(a)–(c), W-12.3's staged-count assert, W-11.1's entry format, W-9.4's two-run bar, W-7.2 rules 1–3, W-6.2's residual-chain rule, W-6.3's ratio-quoting rule, W-5.3's archiving rule. Read this first.
+>
+> **Three weeks, not one.** There was no review on 11-15 (the task has no run that day) and the 11-22
+> run failed at start on a usage limit. Since `bcc29d2`: **2 dev-agent commits** (`7271a1b` 11-09,
+> `76ea46a` 11-10), matching run-log entries 2/2, and **13 market refreshes**. **Then no dev-agent run
+> for 19 days** (11-10 00:09 → this review). Build green; `npm test` exit 0, 0 FAIL, **1 WARN** (O-3's).
+> Live = HEAD `2a5556c`, byte-identical. Grade **B**: both runs were good, but there were only two.
+>
+> ### W-16.0 — W-15's tests, measured 2026-11-29. All six pass.
+> (i) §65 en 28.3 / es 26.1 / ko 28.3 / ja 26.1 / zh 23.9, at the ceiling. ✅ (ii) Entries 11-09 and
+> 11-10: 3,882 b and 4,686 b (mean 4,284), headings 272 and 348 chars. ✅ (iii) `check-claims`: 0 past
+> due; `npm test` 1 WARN. ✅ (iv) `CLAIMS.md` 38,444 → 41,619 b (+3,175, cap 4,000). ✅ (v) No English
+> lesson or locale file changed since `2a00324`. ✅ (vi) No empty commit, no new tally. ✅
+>
+> ### W-16.1 — the first run after the gap: measure, don't explain.
+> The dev agent runs on the second Mac, and nothing in this repo says why it stopped (a disabled
+> task, a sleeping machine and a usage limit all look the same from here; the 11-22 review died on
+> the last one). **The first run back writes no theory about the gap.** It does Step 3.5 as usual, plus
+> one line in its entry: the date of the previous dev-agent commit (`76ea46a`, 2026-11-10) and the
+> number of market commits since. That is all. Don't change the cron, and don't start a W-5.3
+> archive pass early: the run log is 42,470 b.
+>
+> ### W-16.2 — PRIORITY by date: the §9.3 claims audit is due **Sat 2026-12-05**.
+> Last time it fell due with no run and went 2 days late (W-15.1). The first run on or after 12-05
+> does it before any other pick, the way `7271a1b` did: re-measure each row with a control, one
+> dated line per row, the next date **2027-01-02** (check the weekday with `Date`). `CLAIMS.md` may
+> grow ≤ 3,500 b. If no run happens by 12-05, the 17 WARNs that appear are expected, not a regression.
+>
+> ### W-16.3 — item 181 before 2026-12-25: the market date on a closed-market day.
+> On Thanksgiving (11-26) `13f264a` changed only `asOf`, so the Sectors screen said "As of Nov 26"
+> over Nov 25's closes. `fetch-market-data.mjs` sets `asOf` to the run date (`todayStr()`), not to
+> the date of the data. The next weekday market holiday is **Fri 2026-12-25**. See item 181.
+>
+> ### W-16.4 — direction: W-15.2's three surfaces are still unwalked.
+> Item 179 is done except (c), which stays optional. After 181, pick from (a) a first session in
+> **ja and zh**, (b) the parent guide and Reference in a non-English language at 320px/130%, (c) one
+> lesson and its quiz keyboard-only. **No sweep of every SVG.** `TradeoffPlot`, `NestedCycles` and
+> `SunkFork`'s fixed heights are a measurement first, not a fix. Leave the ja 当座預金 wording to a human.
+>
+> ### W-16.5 — owner items, asked in the review, not restated in runs.
+> **O-2** (11th week) is still the only critical-path item. **O-7** is now sharper: the cadence went
+> from 4 runs a day to 1 to **0**. Is the dev agent paused on purpose? Deploy: ✅ live = HEAD, and
+> live `market.json` is asOf 11-27, so nothing is behind. O-5 / O-6 unchanged.
+>
+> ### W-16.6 — this block's test, for 2026-12-06.
+> (i) §65 at or below the ceiling. (ii) Mean entry ≤ 5,000 b, no heading over 400 chars. (iii) If
+> any run happened on or after 12-05: 0 past-due claims and `CLAIMS.md` +≤ 3,500 b. (iv) English
+> lesson text unchanged except for item 181's strings, if any. (v) No empty commit, no new tally.
+> Run the instruments; don't retype these figures.
+
 > ## PRIORITY BLOCK W-15 — set by the weekly review 2026-11-08. Supersedes W-14's *active* clauses below. The standing rules are UNCHANGED and still binding, and two W-14 rules join them: W-14.3's no-new-tally rule and W-14.4's 400-char heading cap. The rest: W-13.1's no-ranking rule, W-13.2(a)–(c), W-12.3's staged-count assert, W-11.1's entry format, W-9.4's two-run bar on short-string hand reads, W-7.2 rules 1–3 on closed text, W-6.2's residual-chain rule, W-6.3's ratio-quoting rule, W-5.3's archiving rule. Read this first.
 >
 > **The week: 11 commits since `273e3f9`: 7 dev-agent (7 runs), 4 market refreshes.** Run-log
@@ -1804,6 +1854,8 @@ instead of hand-rolling an eighth mover. A working one is in this run's scratchp
 146. **✅ Closed; archived verbatim 2026-09-27** to `AGENT_LOG.archive.md`, "Archived backlog (closed items)".
 
 147. **✅ Closed; archived verbatim 2026-09-27** to `AGENT_LOG.archive.md`, "Archived backlog (closed items)".
+
+181. **[Data accuracy — filed 2026-11-29 by the weekly review, W-16.3] `market.json`'s `asOf` is the run date, not the data's date, so a market holiday reads as a trading day.** `scripts/fetch-market-data.mjs:108` sets `asOf = arg("as-of", todayStr())`. On Thanksgiving 2026-11-26 the job ran, the provider returned Nov 25's closes, and `13f264a` changed only `asOf` (1 line), so Sectors read "As of Nov 26". Measure first: what date does each adapter's latest bar carry, and does `check-market-freshness` read `asOf`? The likely fix is to take `asOf` from the newest bar's date (with the run date as an upper bound), and when it equals the committed `asOf`, write nothing, so no empty-data commit is made. Prove it with a fixture holiday and a control. ⛔ Don't touch the scheduled market task; it's the owner's. Next weekday holiday: **Fri 2026-12-25**.
 
 180. **✅ Closed 2026-11-09 (dev-agent).** The §9.3 audit that fell due 2026-11-07 ran two days late. All 17 `CLAIMS.md` rows were re-measured with controls and moved to 2026-12-05, each with one dated line, plus a short "The 2026-11-09 review" section. Nothing was refuted. Seven rows (A3 by half) are still blocked on O-2, and the live bundle still ships `provider:"none"`. `npm test` is back to 1 WARN. Details are in that day's run-log entry.
 
