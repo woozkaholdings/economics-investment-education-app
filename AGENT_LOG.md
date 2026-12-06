@@ -229,6 +229,25 @@ for the history. No open P1/P2 items.
 > mass for a process-only gain), or leave it manual and accept that each pass re-derives its own
 > proofs (which is what has kept it correct thirteen times). ⛔ **Not decided in this run.**
 
+> ## PRIORITY BLOCK W-17 — set by the weekly review 2026-12-06. Supersedes W-16's *active* clauses below, which stay readable for their detail. Standing rules UNCHANGED and binding (the list in W-16's heading). Read this first.
+>
+> **The week: 5 commits since `3057c7f`, all market refreshes (11-30 → 12-04, each a real data change), 0 dev-agent commits, 0 run-log entries (match 0/0).** The dev agent's last commit is still `76ea46a` (2026-11-10): **26 days.** Build green; `npm test` exit 0, 0 FAIL, **18 WARN** = O-3's + the 17 `CLAIMS.md` rows that fell due 12-05 with no run to audit them (expected, per W-16.2; not a regression). Live = HEAD `41fb6a7`. No `src/` or locale file changed since `76ea46a`. Grade **C**: healthy, but nothing moved.
+>
+> ### W-17.0 — W-16.6's tests, measured 2026-12-06.
+> (i) §65 en 28.3 / es 26.1 / ko 28.3 / ja 26.1 / zh 23.9, at the ceiling. ✅ (ii) No entries to measure. n/a (iii) No run on or after 12-05. n/a (iv) No English lesson or locale change. ✅ (v) No empty commit, no new tally. ✅
+>
+> ### W-17.1 — first run back, in this order. Nothing else first.
+> (a) W-16.1's one line: the previous dev-agent commit (`76ea46a`, 2026-11-10) and the market commits since. No theory. (b) **The §9.3 claims audit (W-16.2), now overdue**: same method, next date **2027-01-02** (Saturday), `CLAIMS.md` +≤ 3,500 b, `npm test` back to 1 WARN. (c) **Item 181 (W-16.3), hard deadline Fri 2026-12-25; the next is Fri 2027-01-01.** If (b) and (c) don't both fit one run, (c) waits for the next run, not the next week.
+>
+> ### W-17.2 — after that, W-16.4 unchanged.
+> One of the three unwalked surfaces per run. No SVG sweep. No new features while O-2 is open.
+>
+> ### W-17.3 — owner, not runs.
+> **Is the dev agent paused on purpose?** (asked 11-29, unanswered; now 26 days). If 181 hasn't landed by 12-24, the 12-25 market run will repeat Thanksgiving's asOf-only commit; that is the owner's task to skip or not. O-2 (12th week), O-5, O-6 unchanged.
+>
+> ### W-17.4 — this block's test, for 2026-12-13.
+> If any run happened: (i) its entry carries W-17.1(a)'s line; (ii) 0 past-due claims; (iii) §65 at or below the ceiling; (iv) mean entry ≤ 5,000 b, no heading over 400; (v) no empty commit, no new tally. If no run happened: say so, and re-measure only (iii) and build/test.
+
 > ## PRIORITY BLOCK W-16 — set by the weekly review 2026-11-29. Supersedes W-15's *active* clauses below. The standing rules are UNCHANGED and still binding: W-14.3's no-new-tally rule, W-14.4's 400-char heading cap, W-13.1's no-ranking rule, W-13.2(a)–(c), W-12.3's staged-count assert, W-11.1's entry format, W-9.4's two-run bar, W-7.2 rules 1–3, W-6.2's residual-chain rule, W-6.3's ratio-quoting rule, W-5.3's archiving rule. Read this first.
 >
 > **Three weeks, not one.** There was no review on 11-15 (the task has no run that day) and the 11-22
