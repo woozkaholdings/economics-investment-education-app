@@ -229,6 +229,25 @@ for the history. No open P1/P2 items.
 > mass for a process-only gain), or leave it manual and accept that each pass re-derives its own
 > proofs (which is what has kept it correct thirteen times). ⛔ **Not decided in this run.**
 
+> ## PRIORITY BLOCK W-18 — set by the weekly review 2026-12-13. Supersedes W-17's *active* clauses below, which stay readable for their detail. Standing rules UNCHANGED and binding (the list in W-16's heading). Read this first.
+>
+> **The week: 5 commits since `49e481d`, all market refreshes (12-07 → 12-11, each a real data change, no weekday missing), 0 dev-agent commits, 0 run-log entries (match 0/0).** The dev agent's last commit is still `76ea46a` (2026-11-10): **33 days, the fifth week without a run.** Build green; `npm test` exit 0, 0 FAIL, 18 WARN (the same 18 as 12-06: O-3's + 17 past-due `CLAIMS.md` rows). Live = HEAD `490059e`, so the owner pushed this week. Grade **C**: healthy, but nothing moved.
+>
+> ### W-18.0 — W-17.4's test, measured 2026-12-13.
+> No run happened. (iii) §65 en 28.3 / es 26.1 / ko 28.3 / ja 26.1 / zh 23.9, at the ceiling. ✅ Build and test as above. ✅ (i), (ii), (iv), (v) n/a.
+>
+> ### W-18.1 — first run back: W-17.1 unchanged, (c) now the most urgent.
+> (a) The gap line. (b) The overdue claims audit, next date **2027-01-02**. (c) **Item 181 before Fri 2026-12-25 (12 days away), then Fri 2027-01-01.** ⚠️ **Change from W-17:** if the first run back lands on or after **2026-12-21**, do (c) **before** (b). The audit is already late and another few days cost nothing; 181 has a hard date.
+>
+> ### W-18.2 — after that, W-16.4 unchanged.
+> One unwalked surface per run. No SVG sweep. No new features while O-2 is open.
+>
+> ### W-18.3 — owner, not runs.
+> **Is the dev agent paused on purpose?** Asked 11-29 and 12-06, still unanswered (33 days). The owner is active (this week's push), so a silent stop on the second Mac is the likeliest cause. If 181 hasn't landed by **12-24**, the owner decides whether the 12-25 and 01-01 market runs are skipped. O-2 (13th week), O-5, O-6 unchanged.
+>
+> ### W-18.4 — this block's test, for 2026-12-20.
+> Same as W-17.4. Plus, if any run happened on or before 12-24: item 181 is either landed, or its entry says why not and the owner has been asked about 12-25.
+
 > ## PRIORITY BLOCK W-17 — set by the weekly review 2026-12-06. Supersedes W-16's *active* clauses below, which stay readable for their detail. Standing rules UNCHANGED and binding (the list in W-16's heading). Read this first.
 >
 > **The week: 5 commits since `3057c7f`, all market refreshes (11-30 → 12-04, each a real data change), 0 dev-agent commits, 0 run-log entries (match 0/0).** The dev agent's last commit is still `76ea46a` (2026-11-10): **26 days.** Build green; `npm test` exit 0, 0 FAIL, **18 WARN** = O-3's + the 17 `CLAIMS.md` rows that fell due 12-05 with no run to audit them (expected, per W-16.2; not a regression). Live = HEAD `41fb6a7`. No `src/` or locale file changed since `76ea46a`. Grade **C**: healthy, but nothing moved.
