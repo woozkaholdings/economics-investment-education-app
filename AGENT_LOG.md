@@ -229,6 +229,25 @@ for the history. No open P1/P2 items.
 > mass for a process-only gain), or leave it manual and accept that each pass re-derives its own
 > proofs (which is what has kept it correct thirteen times). ⛔ **Not decided in this run.**
 
+> ## PRIORITY BLOCK W-19 — set by the weekly review 2026-12-20. Supersedes W-18's *active* clauses below, which stay readable for their detail. Standing rules UNCHANGED and binding (the list in W-16's heading). Read this first.
+>
+> **The week: 4 commits since `e647211`, all market refreshes (asOf 12-14, 12-16, 12-17, 12-18, each a real data change). 0 dev-agent commits and 0 run-log entries, so the cross-check is 0/0.** Tue 12-15 has no snapshot. The 12-16 commit is the owner's `economics-app-market-push` fallback, which caught it, as it has about ten times before. The dev agent's last commit is still `76ea46a` (2026-11-10): **40 days, the sixth week without a run.** The build is green. `npm test` exits 0 with 0 FAIL and 18 WARN, the same 18 as 12-13. The live site = HEAD `82a73e1`, so the owner pushed again. Grade **C**: healthy, but nothing moved.
+>
+> ### W-19.0 — W-18.4's test, measured 2026-12-20.
+> No run happened. §65 is en 28.3 / es 26.1 / ko 28.3 / ja 26.1 / zh 23.9, at the ceiling. ✅ The build and tests are as above. ✅ Everything else is n/a, including the item-181 clause.
+>
+> ### W-19.1 — first run back: do this, in this order.
+> (a) The gap line. (b) **Item 181 first**, because it has hard dates: **Fri 2026-12-25 is 5 days away, and Fri 2027-01-01 comes after it.** If the run lands after 12-25, check whether the 12-25 market commit changed only `asOf`. If it did, say so in the entry, and don't rewrite that commit. (c) The claims audit, now **15 days overdue**, with the next date **2027-01-02**. Its 17 rows are 17 of the 18 WARNs.
+>
+> ### W-19.2 — after that, W-16.4 unchanged.
+> One unwalked surface per run. No SVG sweep. No new features while O-2 is open.
+>
+> ### W-19.3 — owner, not runs. ⚠️ One question is time-boxed.
+> **Before Thu 12-24: should the market job skip 12-25 and 01-01?** Item 181 can't land in time without a run. If nobody decides, the job will label Dec 24's closes "As of Dec 25", as it did on Thanksgiving (`13f264a`). **Is the dev agent paused on purpose?** Reviews have asked this four times (11-29, 12-06, 12-13, 12-20) and it's still unanswered. O-2 (14th week), O-5 and O-6 are unchanged.
+>
+> ### W-19.4 — this block's test, for 2026-12-27.
+> Same as W-18.4. Plus: read the 12-24 → 12-26 market commits. Was a 12-25 commit made, and did it change data or only `asOf`? This is measured from git, whether or not a run happened.
+
 > ## PRIORITY BLOCK W-18 — set by the weekly review 2026-12-13. Supersedes W-17's *active* clauses below, which stay readable for their detail. Standing rules UNCHANGED and binding (the list in W-16's heading). Read this first.
 >
 > **The week: 5 commits since `49e481d`, all market refreshes (12-07 → 12-11, each a real data change, no weekday missing), 0 dev-agent commits, 0 run-log entries (match 0/0).** The dev agent's last commit is still `76ea46a` (2026-11-10): **33 days, the fifth week without a run.** Build green; `npm test` exit 0, 0 FAIL, 18 WARN (the same 18 as 12-06: O-3's + 17 past-due `CLAIMS.md` rows). Live = HEAD `490059e`, so the owner pushed this week. Grade **C**: healthy, but nothing moved.
