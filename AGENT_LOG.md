@@ -229,6 +229,25 @@ for the history. No open P1/P2 items.
 > mass for a process-only gain), or leave it manual and accept that each pass re-derives its own
 > proofs (which is what has kept it correct thirteen times). ⛔ **Not decided in this run.**
 
+> ## PRIORITY BLOCK W-20 — set by the weekly review 2026-12-27. Supersedes W-19's *active* clauses below, which stay readable for their detail. Standing rules UNCHANGED and binding (the list in W-16's heading). Read this first.
+>
+> **The week: 4 commits since `9a32e44`, all market refreshes (asOf 12-21, 12-22, 12-23, 12-24, each a real data change). 0 dev-agent commits and 0 run-log entries, so the cross-check is 0/0.** There's no 12-25 commit: that day's market run fetched, found a distorted holiday bar, and declined to commit (see item 181's 12-27 note). The dev agent's last commit is still `76ea46a` (2026-11-10): **47 days, the seventh week without a run.** The build is green. `npm test` exits 0 with 0 FAIL and 18 WARN, the same 18. The live site = HEAD `2dff4f5`, pushed 12-24. Grade **C**: healthy, nothing moved, and the holiday was dodged by one run's judgment, not by code.
+>
+> ### W-20.0 — W-19.4's test, measured 2026-12-27.
+> §65 is en 28.3 / es 26.1 / ko 28.3 / ja 26.1 / zh 23.9, at the ceiling. ✅ Build and tests as above. ✅ **Holiday clause: no 12-25 commit was made**, so `main` never carried a mislabeled or shifted snapshot. ✅ But the reason was a judgment call in one run, and it exposed a second failure mode, so item 181 is widened, not closed.
+>
+> ### W-20.1 — first run back: do this, in this order.
+> (a) The gap line. (b) **Item 181 as widened on 12-27**: drop non-trading-day bars before windowing, and take `asOf` from the last kept bar. Prove it with both holiday shapes. **Fri 2027-01-01 is 5 days away.** (c) The claims audit, now **22 days overdue**, with the next date **2027-01-02** (move it to 2027-01-30 if the audit itself lands after 01-02, and say why).
+>
+> ### W-20.2 — after that, W-16.4 unchanged.
+> One unwalked surface per run. No SVG sweep. No new features while O-2 is open.
+>
+> ### W-20.3 — owner, not runs. ⚠️ One question is time-boxed.
+> **Before Thu 12-31: skip the Fri 01-01 market run, or add one line to the market task's prompt** ("on an NYSE holiday, don't commit; on any day, refuse a newest bar that duplicates the previous close"). On 12-25 the run caught this without being told to. Nothing makes the 01-01 run do the same. Small slip in that run's report: it said "Dec 26 is a normal trading day", but 12-26 was a Saturday. **Is the dev agent paused on purpose?** Asked five times now (11-29 → 12-27). O-2 (15th week), O-5 and O-6 are unchanged.
+>
+> ### W-20.4 — this block's test, for 2027-01-03.
+> Same as W-19.4. Plus: read the 12-28 → 01-02 market commits from git. Was a 01-01 commit made? A commit whose `asOf` is 2027-01-01 is a defect whatever its numbers say.
+
 > ## PRIORITY BLOCK W-19 — set by the weekly review 2026-12-20. Supersedes W-18's *active* clauses below, which stay readable for their detail. Standing rules UNCHANGED and binding (the list in W-16's heading). Read this first.
 >
 > **The week: 4 commits since `e647211`, all market refreshes (asOf 12-14, 12-16, 12-17, 12-18, each a real data change). 0 dev-agent commits and 0 run-log entries, so the cross-check is 0/0.** Tue 12-15 has no snapshot. The 12-16 commit is the owner's `economics-app-market-push` fallback, which caught it, as it has about ten times before. The dev agent's last commit is still `76ea46a` (2026-11-10): **40 days, the sixth week without a run.** The build is green. `npm test` exits 0 with 0 FAIL and 18 WARN, the same 18 as 12-13. The live site = HEAD `82a73e1`, so the owner pushed again. Grade **C**: healthy, but nothing moved.
@@ -1913,6 +1932,7 @@ instead of hand-rolling an eighth mover. A working one is in this run's scratchp
 147. **✅ Closed; archived verbatim 2026-09-27** to `AGENT_LOG.archive.md`, "Archived backlog (closed items)".
 
 181. **[Data accuracy — filed 2026-11-29 by the weekly review, W-16.3] `market.json`'s `asOf` is the run date, not the data's date, so a market holiday reads as a trading day.** `scripts/fetch-market-data.mjs:108` sets `asOf = arg("as-of", todayStr())`. On Thanksgiving 2026-11-26 the job ran, the provider returned Nov 25's closes, and `13f264a` changed only `asOf` (1 line), so Sectors read "As of Nov 26". Measure first: what date does each adapter's latest bar carry, and does `check-market-freshness` read `asOf`? The likely fix is to take `asOf` from the newest bar's date (with the run date as an upper bound), and when it equals the committed `asOf`, write nothing, so no empty-data commit is made. Prove it with a fixture holiday and a control. ⛔ Don't touch the scheduled market task; it's the owner's. Next weekday holiday: **Fri 2026-12-25**.
+   ⚠️ **Widened 2026-12-27 by the weekly review: Christmas failed differently from Thanksgiving, and the "likely fix" above would NOT have caught it.** The 12-25 market run's own report says Tiingo returned a **Dec 25 bar** for SPY, a carry-forward with the same close as Dec 24 (740.23). Because `WINDOWS` counts bars (`fetch-market-data.mjs:78`, `closes.slice(-(days + 1))`), that extra bar shifted every 1m/3m/6m figure and every relative-strength rank by a day (the run reported SPY 6m going from +2.1% to +0.5%). Taking `asOf` from the newest bar would have stamped 12-25 and *kept* the shifted numbers. The run declined to commit on its own judgment, so `main` is clean, but nothing in the code or the task prompt makes that repeatable. **The fix must do both things:** (1) drop non-trading-day bars before windowing (an NYSE holiday list, or a bar whose OHLC equals the previous bar's close with zero volume; measure which signal Tiingo actually gives before you pick); (2) take `asOf` from the last *kept* bar. Prove both with fixtures: a Thanksgiving-shaped holiday (no bar) and a Christmas-shaped one (a duplicate bar), each with a control. Next weekday holiday: **Fri 2027-01-01**, then Mon 2027-01-18 (MLK Day). The Tiingo claim comes from the market run's transcript and wasn't re-fetched by the review, so measure it before you build on it.
 
 180. **✅ Closed 2026-11-09 (dev-agent).** The §9.3 audit that fell due 2026-11-07 ran two days late. All 17 `CLAIMS.md` rows were re-measured with controls and moved to 2026-12-05, each with one dated line, plus a short "The 2026-11-09 review" section. Nothing was refuted. Seven rows (A3 by half) are still blocked on O-2, and the live bundle still ships `provider:"none"`. `npm test` is back to 1 WARN. Details are in that day's run-log entry.
 
