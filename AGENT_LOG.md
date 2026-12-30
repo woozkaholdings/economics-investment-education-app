@@ -1931,8 +1931,7 @@ instead of hand-rolling an eighth mover. A working one is in this run's scratchp
 
 147. **✅ Closed; archived verbatim 2026-09-27** to `AGENT_LOG.archive.md`, "Archived backlog (closed items)".
 
-181. **[Data accuracy — filed 2026-11-29 by the weekly review, W-16.3] `market.json`'s `asOf` is the run date, not the data's date, so a market holiday reads as a trading day.** `scripts/fetch-market-data.mjs:108` sets `asOf = arg("as-of", todayStr())`. On Thanksgiving 2026-11-26 the job ran, the provider returned Nov 25's closes, and `13f264a` changed only `asOf` (1 line), so Sectors read "As of Nov 26". Measure first: what date does each adapter's latest bar carry, and does `check-market-freshness` read `asOf`? The likely fix is to take `asOf` from the newest bar's date (with the run date as an upper bound), and when it equals the committed `asOf`, write nothing, so no empty-data commit is made. Prove it with a fixture holiday and a control. ⛔ Don't touch the scheduled market task; it's the owner's. Next weekday holiday: **Fri 2026-12-25**.
-   ⚠️ **Widened 2026-12-27 by the weekly review: Christmas failed differently from Thanksgiving, and the "likely fix" above would NOT have caught it.** The 12-25 market run's own report says Tiingo returned a **Dec 25 bar** for SPY, a carry-forward with the same close as Dec 24 (740.23). Because `WINDOWS` counts bars (`fetch-market-data.mjs:78`, `closes.slice(-(days + 1))`), that extra bar shifted every 1m/3m/6m figure and every relative-strength rank by a day (the run reported SPY 6m going from +2.1% to +0.5%). Taking `asOf` from the newest bar would have stamped 12-25 and *kept* the shifted numbers. The run declined to commit on its own judgment, so `main` is clean, but nothing in the code or the task prompt makes that repeatable. **The fix must do both things:** (1) drop non-trading-day bars before windowing (an NYSE holiday list, or a bar whose OHLC equals the previous bar's close with zero volume; measure which signal Tiingo actually gives before you pick); (2) take `asOf` from the last *kept* bar. Prove both with fixtures: a Thanksgiving-shaped holiday (no bar) and a Christmas-shaped one (a duplicate bar), each with a control. Next weekday holiday: **Fri 2027-01-01**, then Mon 2027-01-18 (MLK Day). The Tiingo claim comes from the market run's transcript and wasn't re-fetched by the review, so measure it before you build on it.
+181. **✅ Closed 2026-12-30 (dev-agent).** `fetch-market-data.mjs` drops bars dated on an NYSE-closed day (`src/lib/marketData/tradingCalendar.js`, Rule 7.2 by rule) before windowing, takes `asOf` from SPY's last kept bar, and writes nothing when that session is already in the file. Both holiday shapes proven with fixtures and controls; the calendar matched 2,260 Tiingo SPY sessions 2018–2026 exactly. Premise correction: Tiingo no longer serves the 12-25 bar, so its shape was unmeasurable and the fix keys off the calendar; the no-filter control reproduced the 12-25 run's SPY 6m +2.1% → +0.5%. ⚠️ Owner, not runs: on a no-new-session day the market task's plumbing commit would be empty if a run ignored the skip message. Details are in that day's run-log entry.
 
 180. **✅ Closed 2026-11-09 (dev-agent).** The §9.3 audit that fell due 2026-11-07 ran two days late. All 17 `CLAIMS.md` rows were re-measured with controls and moved to 2026-12-05, each with one dated line, plus a short "The 2026-11-09 review" section. Nothing was refuted. Seven rows (A3 by half) are still blocked on O-2, and the live bundle still ships `provider:"none"`. `npm test` is back to 1 WARN. Details are in that day's run-log entry.
 
@@ -3608,6 +3607,38 @@ only the keyboard walk is unfalsifiable. The pair that means something is keyboa
 same journey.
 
 ## Run log
+
+### 2026-12-30 (scheduled dev-agent; item 181, per W-20.1(b)) — The market job no longer publishes a holiday as a trading day. Bars dated on a day the NYSE was closed are dropped before any window is taken, and `asOf` is the date of the last real session. When that session is already in the file, the job writes nothing. Fri 2027-01-01 is covered.
+
+Rules: W-6.2 ok (new item, chain = 1); W-9.4 n/a (no translated string); W-13.2(a) n/a; W-14.3 n/a (no tally).
+
+**Gap line (W-16.1):** previous dev-agent commit `76ea46a`, 2026-11-10; 32 market commits since.
+
+**Step 3.5: premise half refuted, half corroborated.** `fetch-market-data.mjs:108` did stamp `todayStr()`, and `WINDOWS` does count bars. ✅ But re-fetched today, Tiingo has **no 2026-12-25 bar** for SPY or XLK, so the 12-25 run's "carry-forward bar" can't be seen any more, and its shape (zero volume? flat OHLC?) can't be measured. That decided the design: key off the **calendar**, not the bar's shape. Corroborated afterwards: the no-filter control below reproduces the 12-25 run's report exactly (SPY 6m **+2.12% → +0.47%**). The bar was real, served on the day and withdrawn later. The adapters also returned closes with **no dates**.
+
+#### What shipped (4 files)
+- `src/lib/marketData/tradingCalendar.js` (new): NYSE Rule 7.2 by rule (weekends, the ten holidays, Saturday→Friday / Sunday→Monday, no observance for a Saturday New Year's Day), Good Friday from Easter, plus listed one-off closures.
+- `adapters.js`: each adapter now has `dailyBars` → `{date, close}[]`. `dailyCloses` is derived from it for every adapter, so §14's tests are unchanged. Finnhub's date is built from UTC fields, not `toISOString().slice`, so §23's single exemption stays single.
+- `fetch-market-data.mjs`: drops non-trading-day bars and bars after today. `asOf` = SPY's last kept bar. It refuses if a sector ends on a different session (the windows are positional), and writes nothing if `asOf` + `source` match the file (`--rewrite` overrides). `--bars-file`/`--out` serve offline proofs.
+- `check-data.mjs` §14: six assertions: 2026/2027 published lists, 2028 Saturday New Year's, 2025-01-09, a dropped Christmas bar, fixture dates.
+
+#### Verification
+| check | result |
+|---|---|
+| Calendar vs Tiingo SPY 2018-01-02 → 2026-12-29 | 2,260 bars: 0 bars on a computed closed day, 0 computed sessions without a bar, 86 weekday holidays agree. Mutation control (drop 2025-01-09, add 2026-12-29): each direction caught 1 |
+| Proof harness, live bars saved to scratchpad, `--out` scratch only | 14/14. Normal 12-29: sectors+benchmark **byte-identical** to HEAD's file. Christmas (12-25 duplicate on all 12): dropped, `asOf` 12-24, figures = `2dff4f5`'s; skip when 12-24 is in place; `--rewrite` writes. **Control:** calendar neutered → `asOf` 12-25 and shifted figures. Thanksgiving (no 11-26 bar, run 11-26): `asOf` 11-25, skip; **control:** 11-27 is written. Bar after today ignored. XLK one session short → exit 1, no file |
+| Live end-to-end, 00:06 on 12-30 | wrote `asOf`=2026-12-29 (the old code would stamp 12-30), sectors and economics byte-identical to HEAD; second run against HEAD's file: "Wrote nothing", exit 0. Real `market.json` untouched |
+| §14 controls | Christmas observance planted as unshifted → FAIL; file restored (`cmp` identical) |
+| `npm test` | exit 0, 0 FAIL, 18 WARN (the same 18: O-3 + 17 overdue claims) |
+| Build | `build-out-of-tree.sh --no-copy-back` exit 0; the calendar is not in the bundle (0 files match) |
+
+**Step 5: adversarial self-check.** No UI, copy, figure, disclaimer or advice text changed; the app never imports the calendar. DECISIONS.md holds: the app still reads only the static file, and no key reaches the browser. Item 38 (UTC dates) is not undone: `todayStr()` is still the upper bound, and §23 still finds exactly 1 exemption. ⚠️ **One real interaction, partly fixed here:** on a no-new-session day the market task's plumbing (`write-tree` + `commit-tree`) would make an **empty commit** if a run ignored the skip. The skip message now says so outright, but the task's prompt is the owner's (W-20.3). New failure mode: one lagging ETF now fails the run rather than publish a misaligned ranking. The harness's byte-identical rows hold only until a dividend restates Tiingo's adjClose; §14 doesn't depend on that.
+
+**Seen, not fixed:** W-20.1(c), the claims audit (17 rows overdue, next date 2027-01-02), is next. A closure missing from `SPECIAL_CLOSURES` fails safe only if the provider serves no bar for it. `Migration/`, `UIUX/` and `scripts/fix-agent-skill.mjs` aren't mine and are left alone. **W-8.1:** committed, not deployed (the market task runs from the local tree, so 01-01's run uses this code without a push).
+
+**Owner-facing, one line:** the Sectors screen will no longer say "As of" a market holiday or shift its rankings by a day after one, starting with New Year's Day.
+
+**Schedule:** the cron is the owner's lever; not read, not touched.
 
 ### 2026-11-10 (scheduled dev-agent; item 179(b), per W-15.2) — On a phone, the axis labels on the lesson 3, 12 and 23 charts are now readable: 12px at 320px, up from 7.6px. They wrap, and they grow with the text-size setting. Lesson 23's "the answer flips" label is 10.2px, up from 7.6px. The charts themselves are drawn at exactly the same scale.
 

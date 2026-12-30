@@ -50,6 +50,7 @@ import {
 import * as storageLib from "../src/lib/storage.js";
 import { EVENTS, MAX_LOGGED_EVENTS, elapsedSeconds, monotonicNow, quizScore, track } from "../src/lib/analytics.js";
 import { redactUrl, getAdapter, fixture, ADAPTERS } from "../src/lib/marketData/adapters.js";
+import { isTradingDay, keepTradingDays, nyseHolidays } from "../src/lib/marketData/tradingCalendar.js";
 import { FUTURE_TOLERANCE_DAYS, STALE_AFTER_DAYS, freshness } from "../src/lib/useMarketData.js";
 import { CURVE_GROUP, FRED_SERIES, alignedDate, fixtureEconomics } from "../src/lib/marketData/fred.js";
 import { dayDiff, todayStr } from "../src/utils/date.js";
@@ -1307,6 +1308,29 @@ if (keyedGroupsChecked < 4) {
   eq("fixture.dailyCloses is deterministic across repeated calls (stable diffs)", fixtureRun1, fixtureRun2);
   eq("fixture.dailyCloses returns exactly `days` closes per symbol", Object.values(fixtureRun1).map((c) => c.length), [30, 30]);
   eq("fixture.dailyCloses returns only finite numeric closes", Object.values(fixtureRun1).flat().every(Number.isFinite), true);
+
+  // Item 181 (2026-12-30): the job drops bars dated on a closed-market day
+  // before windowing and stamps `asOf` from the last kept bar. The calendar
+  // was proven that day against 2,260 Tiingo SPY sessions (2018-01-02 →
+  // 2026-12-29): every weekday with no bar was a computed holiday (86) and no
+  // bar fell on one. These pin the published NYSE lists so a rule edit that
+  // breaks them fails here, not on the next holiday.
+  eq("nyseHolidays(2026) is the published NYSE list",
+    [...nyseHolidays(2026)].sort(),
+    ["2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25"]);
+  eq("nyseHolidays(2027): Good Friday 03-26, Juneteenth/July 4/Christmas observed 06-18, 07-05, 12-24",
+    [...nyseHolidays(2027)].sort(),
+    ["2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"]);
+  eq("a Saturday New Year's Day is not observed (2028-01-01; 2027-12-31 trades)",
+    [isTradingDay("2027-12-31"), [...nyseHolidays(2028)].some((d) => d.endsWith("-01-01") || d === "2027-12-31")], [true, false]);
+  eq("one-off closure 2025-01-09 (day of mourning) is closed; weekends are closed; 12-24 trades",
+    ["2025-01-09", "2026-12-26", "2026-12-27", "2026-12-24"].map(isTradingDay), [false, false, false, true]);
+  const xmasBars = [{ date: "2026-12-23", close: 734.44 }, { date: "2026-12-24", close: 740.23 }, { date: "2026-12-25", close: 740.23 }, { date: "2026-12-28", close: 738.58 }];
+  eq("keepTradingDays drops a carry-forward Christmas bar and keeps order",
+    keepTradingDays(xmasBars).kept.map((b) => b.date), ["2026-12-23", "2026-12-24", "2026-12-28"]);
+  const datedFixture = await fixture.dailyBars(["SPY"], { days: 30, asOf: "2026-12-27" });
+  eq("fixture.dailyBars dates every bar on a trading day, ending on the last one on or before asOf",
+    [datedFixture.SPY.every((b) => isTradingDay(b.date)), datedFixture.SPY.at(-1).date, datedFixture.SPY.length], [true, "2026-12-24", 30]);
 }
 
 // 15. src/lib/marketData/fred.js — fixtureEconomics(), the offline stand-in

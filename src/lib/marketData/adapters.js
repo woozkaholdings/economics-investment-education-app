@@ -6,8 +6,11 @@
 // file the job writes (see DECISIONS.md).
 //
 // An adapter is:
-//   { name, needsKey, dailyCloses(symbols, { days, apiKey }) -> { [symbol]: number[] } }
-// with closes ordered oldest-first.
+//   { name, needsKey, dailyBars(symbols, { days, apiKey }) -> { [symbol]: { date, close }[] } }
+// with bars ordered oldest-first and `date` the session's YYYY-MM-DD. The date
+// is what lets the job drop a bar dated on a closed-market day and stamp
+// `asOf` from the data rather than the clock (backlog item 181,
+// tradingCalendar.js). `dailyCloses` is the same series without dates.
 //
 // Deliberately NOT included: Yahoo Finance and Finviz. Finviz's API is a paid
 // tier, so free use means scraping against their terms with a one-request-per-
@@ -15,6 +18,9 @@
 // unofficial endpoints change without notice. Neither is a safe base for a
 // paid product. See DECISIONS.md for the full reasoning before adding either.
 // ═══════════════════════════════════════════════════════════════════════════
+
+import { todayStr } from "../../utils/date.js";
+import { tradingDaysEnding } from "./tradingCalendar.js";
 
 const DAY = 86400;
 
@@ -45,7 +51,7 @@ async function getJSON(url, label) {
 export const finnhub = {
   name: "finnhub",
   needsKey: true,
-  async dailyCloses(symbols, { days = 260, apiKey } = {}) {
+  async dailyBars(symbols, { days = 260, apiKey } = {}) {
     if (!apiKey) throw new Error("finnhub adapter requires an API key");
     const to = Math.floor(Date.now() / 1000);
     const from = to - days * DAY;
@@ -57,7 +63,13 @@ export const finnhub = {
       if (data.s !== "ok" || !Array.isArray(data.c)) {
         throw new Error(`finnhub returned no candles for ${symbol}`);
       }
-      out[symbol] = data.c;
+      // `t` is a unix timestamp; read as the session's UTC calendar date.
+      // Unverified: the free tier 403s (above), so no response has been seen.
+      out[symbol] = data.c.map((close, i) => {
+        const t = new Date(data.t[i] * 1000);
+        const date = `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+        return { date, close };
+      });
     }
     return out;
   },
@@ -71,7 +83,7 @@ export const tiingo = {
   name: "tiingo",
   needsKey: true,
   keyEnv: "TIINGO_API_KEY",
-  async dailyCloses(symbols, { days = 260, apiKey } = {}) {
+  async dailyBars(symbols, { days = 260, apiKey } = {}) {
     if (!apiKey) throw new Error("tiingo adapter requires TIINGO_API_KEY");
     // Ask for calendar days generously; ~365 covers 260 trading days.
     // utc-date-ok: a deliberately loose lower bound for a provider query, not
@@ -90,10 +102,11 @@ export const tiingo = {
       }
       // adjClose accounts for splits and dividends — the right basis for a
       // performance comparison; close alone would show a split as a crash.
-      const closes = rows
-        .map((r) => Number(r.adjClose ?? r.close))
-        .filter(Number.isFinite);
-      out[symbol] = closes.slice(-days);
+      // `date` arrives as "2026-12-24T00:00:00.000Z": the session date.
+      const bars = rows
+        .map((r) => ({ date: String(r.date).slice(0, 10), close: Number(r.adjClose ?? r.close) }))
+        .filter((b) => Number.isFinite(b.close));
+      out[symbol] = bars.slice(-days);
     }
     return out;
   },
@@ -108,7 +121,7 @@ export const twelveData = {
   name: "twelvedata",
   needsKey: true,
   keyEnv: "TWELVEDATA_API_KEY",
-  async dailyCloses(symbols, { days = 260, apiKey } = {}) {
+  async dailyBars(symbols, { days = 260, apiKey } = {}) {
     if (!apiKey) throw new Error("twelvedata adapter requires TWELVEDATA_API_KEY");
     const out = {};
     for (const symbol of symbols) {
@@ -118,11 +131,11 @@ export const twelveData = {
       if (data.status === "error" || !Array.isArray(data.values)) {
         throw new Error(`twelvedata error for ${symbol}: ${data.message ?? "no values"}`);
       }
-      const closes = data.values
-        .map((v) => Number(v.close))
-        .filter(Number.isFinite)
+      const bars = data.values
+        .map((v) => ({ date: String(v.datetime).slice(0, 10), close: Number(v.close) }))
+        .filter((b) => Number.isFinite(b.close))
         .reverse();
-      out[symbol] = closes;
+      out[symbol] = bars;
     }
     return out;
   },
@@ -138,7 +151,7 @@ export const twelveData = {
 export const stooq = {
   name: "stooq",
   needsKey: false,
-  async dailyCloses() {
+  async dailyBars() {
     throw new Error(
       "stooq is behind a JavaScript bot challenge and is no longer a usable data source. "
       + "Use --adapter=tiingo or --adapter=twelvedata."
@@ -155,7 +168,10 @@ export const stooq = {
 export const fixture = {
   name: "fixture",
   needsKey: false,
-  async dailyCloses(symbols, { days = 260 } = {}) {
+  // Dated on real NYSE sessions ending at the latest one on or before `asOf`
+  // (default: today), so the job's calendar filter keeps every fixture bar.
+  async dailyBars(symbols, { days = 260, asOf = todayStr() } = {}) {
+    const dates = tradingDaysEnding(asOf, days);
     const out = {};
     symbols.forEach((symbol, s) => {
       // A stable per-symbol drift and wobble; no randomness, so repeated runs
@@ -166,7 +182,7 @@ export const fixture = {
       let price = 100 + s * 3;
       for (let d = 0; d < days; d++) {
         price *= 1 + drift + amp * Math.sin((d + s * 13) / 9);
-        closes.push(Number(price.toFixed(2)));
+        closes.push({ date: dates[d], close: Number(price.toFixed(2)) });
       }
       out[symbol] = closes;
     });
@@ -175,6 +191,14 @@ export const fixture = {
 };
 
 export const ADAPTERS = { tiingo, twelvedata: twelveData, finnhub, stooq, fixture };
+
+// The dateless view every adapter also offers: the same oldest-first series,
+// closes only.
+for (const adapter of Object.values(ADAPTERS)) {
+  adapter.dailyCloses = async (symbols, opts) => Object.fromEntries(
+    Object.entries(await adapter.dailyBars(symbols, opts)).map(([sym, bars]) => [sym, bars.map((b) => b.close)])
+  );
+}
 
 export function getAdapter(name) {
   const adapter = ADAPTERS[name];
