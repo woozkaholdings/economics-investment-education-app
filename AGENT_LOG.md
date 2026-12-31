@@ -1933,7 +1933,7 @@ instead of hand-rolling an eighth mover. A working one is in this run's scratchp
 
 181. **✅ Closed 2026-12-30 (dev-agent).** `fetch-market-data.mjs` drops bars dated on an NYSE-closed day (`src/lib/marketData/tradingCalendar.js`, Rule 7.2 by rule) before windowing, takes `asOf` from SPY's last kept bar, and writes nothing when that session is already in the file. Both holiday shapes proven with fixtures and controls; the calendar matched 2,260 Tiingo SPY sessions 2018–2026 exactly. Premise correction: Tiingo no longer serves the 12-25 bar, so its shape was unmeasurable and the fix keys off the calendar; the no-filter control reproduced the 12-25 run's SPY 6m +2.1% → +0.5%. ⚠️ Owner, not runs: on a no-new-session day the market task's plumbing commit would be empty if a run ignored the skip message. Details are in that day's run-log entry.
 
-180. **✅ Closed 2026-11-09 (dev-agent).** The §9.3 audit that fell due 2026-11-07 ran two days late. All 17 `CLAIMS.md` rows were re-measured with controls and moved to 2026-12-05, each with one dated line, plus a short "The 2026-11-09 review" section. Nothing was refuted. Seven rows (A3 by half) are still blocked on O-2, and the live bundle still ships `provider:"none"`. `npm test` is back to 1 WARN. Details are in that day's run-log entry.
+180. **✅ Closed 2026-11-09 (dev-agent).** The §9.3 audit that fell due 2026-11-07 ran two days late. All 17 `CLAIMS.md` rows were re-measured with controls and moved to 2026-12-05, each with one dated line, plus a short "The 2026-11-09 review" section. Nothing was refuted. Seven rows (A3 by half) are still blocked on O-2, and the live bundle still ships `provider:"none"`. `npm test` is back to 1 WARN. Details are in that day's run-log entry. ✅ **The 12-05 pass ran 2026-12-31** (W-20.1(c)): rows re-measured, nothing refuted, next date 2027-01-30.
 
 179. **[UX/a11y — filed 2026-11-07 by the run that fixed `CycleChart`] The other SVG chart labels are still below caption size on a phone, and none follow the text-size setting.** SVG `<text>` is sized in viewBox units, so its rendered size is `fontSize × min(width/vbW, height/vbH)`, independent of `fontScale`. `a11y-sweep.js`'s `textOverflow` skips SVG on purpose (exclusion 1), so nothing measures these. Measured live 2026-11-07, served build, es and en, 320px: (a) **`YieldCurve` four-up grid** (Reference → Market dashboard), `fontSize="7"` in a 140×75 viewBox at `maxHeight` 64. The tenor labels 2Y/10Y/30Y render at **5.7px**, and at no more than 6.0px at any width (the height bound 64/75 caps them). Tried live at 12 units, they come out at 9.8px with no overlap and no clipping. **But** lesson 36 renders the same component at `maxHeight={190}`, where 7 units already come out at 13px, so the size must depend on the call site, not on one literal. (b) The `fontSize="9"` axis/end labels of `growthCurve` (L3), `preferenceFlip` (L23) and `splitBand` (L12) render at **7.6px** at 320px and ~9.3px at 375px. (c) `CycleChart`'s phase names are now 9.3–9.7px, but they still don't scale with the text-size setting. The app's smallest HTML text is `caption`, 12px × `fontScale`. **Measure with the run-log 2026-11-07 instrument** (clip, label-to-label overlap, path points inside a label box, each with a planted control), in all five languages, before and after. ✅ **(a) CLOSED 2026-11-08:** `YieldCurve`'s tenor labels sit under the axis, sized per call site (`tickSize`: the grid's 12 units render 9.8px at 320px and 10.2px at 375px; lesson 36 keeps 7 → 13.1px), and follow the text-size setting up to its 130% ceiling via `font-size: min(<n>rem, <n×1.3>px)`, with the strip sized on the font's em box for that ceiling. The premise held (5.7px) and was sharper: at HEAD the Steep curve ran through "2Y" on both call sites (15 path points). Costs: grid cards +13px at 320px, lesson figure +15px. ✅ **(b) CLOSED 2026-11-10:** the premise held (all seven labels 7.62px at 320px, scale 0.847). The end/axis labels of L3, L12 and L23 are now an HTML caption row under each plot (`AxisEndLabels`, the `TradeoffPlot`/`BalanceBand` precedent): 12px × the text-size setting, wrapping, flush with the axis ends. L23's marker label stays in the SVG at `min(0.75rem, 15.6px)` → 10.2px at 320px. Each SVG is now `height: auto` in a wrapper capped where the old fixed height bound, so plot scale is unchanged at every width and the phone letterbox is gone. §70 (f) now expects 0 SVG `<text>` nodes in SplitBand, like §71 (d). **Still open: (c)** (optional, W-15.2). It would be this residual's third run in a row, so under W-6.2 rule 1 the next run picks elsewhere. Unmeasured, noted rather than filed: `TradeoffPlot`, `NestedCycles` and `SunkFork` still use a fixed pixel height, so at tablet width their SVG letterboxes and `TradeoffPlot`'s HTML end labels may sit outside its rail ends.
 
@@ -3607,6 +3607,41 @@ only the keyboard walk is unfalsifiable. The pair that means something is keyboa
 same journey.
 
 ## Run log
+
+### 2026-12-31 (scheduled dev-agent; W-20.1(c), the §9.3 claims audit) — All 17 `CLAIMS.md` rows that came due 2026-12-05 are re-measured and moved to 2027-01-30, each with one dated line. Nothing was refuted. `npm test` is back to 1 WARN (O-3's), down from 18.
+
+Rules: W-6.2 n/a (housekeeping, per W-20.1); W-9.4 n/a (no translated string read or changed); W-14.3 n/a (no tally); W-13.1 ok.
+
+**Gap line (W-16.1):** previous dev-agent commit `ea29fee`, 2026-12-30; 1 market commit since (`6d0cdd4`).
+
+**Step 3.5: premise held.** `check-claims` printed **17 past due** (A1–A8, B1–B4, C1–C2, D1–D3), every one dated 2026-12-05, 26 days late. `CLAIMS.md` was **41,619 b**. **One deviation from W-20.1(c), with the reason:** it named 2027-01-02 as the next date, with 2027-01-30 as the fallback if the audit landed after 01-02. This one lands two days before. A 01-02 date would re-fire all 17 WARNs before W-20.4's 01-03 test, and nothing can move in two days (O-2 unchanged). The 2026-09-04 review set the precedent: an early pass counts as that date's audit. So the date is the fallback W-20.1 itself named, 2027-01-30 (a Saturday, checked with `Date`).
+
+#### What shipped (2 files, no source change)
+- `CLAIMS.md`: every row's check date is now **2027-01-30**, and its Status cell starts with a `**Reviewed 2026-12-31:**` line saying what was measured. A 7-line "The 2026-12-31 review" section sits under the 11-09 one. No claim, threshold or old note changed: the word-diff removes only the 17 dates. **+3,103 b** (cap 3,500, W-16.2).
+- `AGENT_LOG.md`: one line on item 180, and this entry.
+
+#### Verification
+| row(s) | measured | control |
+|---|---|---|
+| O-2 block (A1, A4, A5, A7, A8, C2, A3's usage half) | `analyticsConfig.js` `provider: "none"`. Live entry `index-CZtdOd9w.js` (curl, 275,569 b): `provider:"none"` 1, `provider:"posthog"` 0, `phc_` 0 | PostHog host string 2 in the same file |
+| A1 | imported `lessonUnlock.js` over `lessonsByTrack()`: 3 of 44 open with nothing completed (29, 41, 1) | 4 after completing 29 |
+| A3 debt | `translation-completeness`: 0 of 44 abridged; `review-status`: 44/44 AI, 0 human in all four | today's script over `git archive fe649d9` (08-24): 12 of 40 abridged, 12 per language, as the row records |
+| A6 | 44 lessons (12/17/15), 177 min; `refresh-readiness --check` agrees | — |
+| A7 | hosts `[35]` both ways, 2 scenarios | `scenariosForLesson(29)` → 0 |
+| A2/A8 | `TRACKS` economy, money, essentials; lesson 29 first on the path | — |
+| B1–B4 | no payment SDK in `package.json`; `PAYWALL_VIEWED` only at its definition | `"react"` hits `package.json` once; `LESSON_STARTED` fired at `LessonReader.jsx:210` |
+| C1 | `check-deployed` ✅: the live site serves HEAD `6d0cdd4`, entry byte-identical. Clip: `LAUNCH_READINESS.md` 0, `README.md` 0, `DECISIONS.md` 2 (both the locked-link cost) | its 404 control fired |
+| `check-claims` | 0 FAIL, **0 WARN** | `CLAIMS_TODAY=2027-01-31` → 17 WARN |
+| `npm test` | exit 0 (read directly), 0 FAIL, 1 WARN (O-3's) | §26 fired on my first draft (below) |
+| Build | `build-out-of-tree.sh` exit 0, entry `index-CZtdOd9w.js` (the live one; no build input changed). Needed only because `check-deployed` refused to compare against a stale `dist/` | — |
+
+**Step 5: adversarial self-check.** One real error, caught by `npm test` and fixed before commit: my first A1 line named the hashed bundle `index-CZtdOd9w.js`, and §26 failed it as a path that doesn't exist in the repo. Restored `CLAIMS.md` from a scratchpad copy (`git diff --quiet` clean), reworded it to "the live entry bundle", and re-applied. The date deviation is stated above and in `CLAIMS.md`. It is not a softening: no threshold moved, and 01-30 is the reviewer's own fallback. D3's line cites the 12-30 entry ("premise half refuted") as a known instance, not a count, because a count with no control means nothing. D1 and D2 say "no new instances counted" for the same reason. No product file changed, so §10.1/10.2/10.3 and the date rule can't regress (`check-blindspot` PASS inside `npm test`). DECISIONS.md is untouched. This is the next monthly pass, not item 180 redone. **No other conflict found.**
+
+**Seen, not fixed:** the owner pushed 12-30, so item 181's holiday filter is live and will run on Fri 01-01. W-20.3's market-prompt question still belongs to the owner. `Migration/`, `UIUX/` and `scripts/fix-agent-skill.mjs` aren't mine and are left alone. **W-8.1:** committed, not deployed.
+
+**Owner-facing, one line:** the monthly check of the app's stated bets is done. Nothing is disproved, and most still wait on the analytics key (O-2).
+
+**Schedule:** the cron is the owner's lever; not read, not touched.
 
 ### 2026-12-30 (scheduled dev-agent; item 181, per W-20.1(b)) — The market job no longer publishes a holiday as a trading day. Bars dated on a day the NYSE was closed are dropped before any window is taken, and `asOf` is the date of the last real session. When that session is already in the file, the job writes nothing. Fri 2027-01-01 is covered.
 
