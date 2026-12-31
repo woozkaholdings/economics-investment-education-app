@@ -18,7 +18,7 @@
    note was the only "verification" there was, and two of its three figures had
    drifted from the palette; that is why it is now machine-checked rather than
    merely written down.
-   Light: worst case 5.61:1. Dark: worst case 5.81:1. Dark mode deliberately
+   Light: worst case 5.21:1. Dark: worst case 5.81:1. Dark mode deliberately
    puts *dark* ink on its bright accent fills rather than white: white on
    --fill-accent would have been 1.94:1.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -26,16 +26,16 @@
 :root {
   color-scheme: light;
 
-  --surface-canvas: #f8f5f0;
-  --surface-card: #ffffff;
-  --surface-sunken: #efe9e0;
+  --surface-canvas: #f3ede2;
+  --surface-card: #fffcf5;
+  --surface-sunken: #e9e1d3;
   --surface-accent-wash: #ecedf9;
   --surface-ok-wash: #e8f4ec;
   --surface-warn-wash: #fbf1e0;
   --surface-bad-wash: #fbeceb;
 
-  --line-hairline: #e4ddd2;
-  --line-strong: #cfc5b6;
+  --line-hairline: #e2d9ca;
+  --line-strong: #cbbfac;
 
   --ink-strong: #1c1a17;
   --ink-body: #45403a;
@@ -77,6 +77,13 @@
   --shadow-raised: 0 1px 2px rgba(41, 33, 22, 0.05), 0 1px 3px rgba(41, 33, 22, 0.07);
   --shadow-overlay: 0 12px 32px rgba(41, 33, 22, 0.20);
   --shadow-lifted: 0 4px 16px rgba(47, 67, 196, 0.22);
+  /* Warm editorial redesign (2026-12-31, owner-directed, after the Vocabulary
+     screens in UIUX/): featured cards carry a thin ink outline and a hard
+     offset shadow instead of a soft blur. `--edge-card` is deliberately NOT a
+     `--line-*` token — it clears 3:1, and check-data.mjs §51a's premise is
+     that no line token does. It frames a box; it never draws data. */
+  --shadow-ink: 0 3px 0 #1c1a17;
+  --edge-card: #1c1a17;
 }
 
 /* Shared dark values. Applied both by system preference and by explicit
@@ -125,6 +132,8 @@
     --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
     --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.6);
     --shadow-lifted: 0 4px 16px rgba(169, 182, 255, 0.18);
+    --shadow-ink: 0 3px 0 #000000;
+    --edge-card: #4a4238;
   }
 }
 
@@ -171,6 +180,8 @@
   --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.6);
   --shadow-lifted: 0 4px 16px rgba(169, 182, 255, 0.18);
+  --shadow-ink: 0 3px 0 #000000;
+  --edge-card: #4a4238;
 }
 
 /* ── base ───────────────────────────────────────────────────────────────── */

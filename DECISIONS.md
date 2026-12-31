@@ -920,6 +920,31 @@ Add a new entry when a run makes a choice future work should be able to look up 
   completion, not by the link, and §18(d)'s injection — which resolves with *nothing* completed —
   still proves no URL opens a locked lesson.
 
+## Today-first navigation: four tabs, two-level Courses, full-screen reader (2026-12-31, owner-directed)
+
+- **Decision:** the app opens (for a returning learner) on **Today**, and the tab bar is **Today ·
+  Courses · Review · Library**. Courses opens on the three courses as cards, and a course opens as a
+  pushed view with its lessons. The lesson reader is full-screen: no header, no tab bar. Settings and
+  the language picker moved out of the header into Library › Settings, reached by a gear in the
+  header. The owner chose this structure and the "warm editorial" look from two options offered in an
+  interactive session, after a Mobbin pass (Babbel, Mimo, Acorns, Headspace, Tiimo, Coursera) and the
+  `UIUX/` set.
+- **What is unchanged, on purpose:** the route keys. `#/learn` is still the course list (and still
+  `PATH_HASH`), `#/reference` is still Library, and `#/today` is new. Every existing link resolves.
+  A first-time visitor still opens straight into the first lesson (§3.2), and a locked lesson link
+  is still refused with the 2026-09-08 notice (A1). Unlocking, progress and review logic did not move;
+  "next lesson" now lives in `src/lib/progress.js` so Today and Courses share one answer.
+- **The accent stays blue.** A teal accent was tried in this change and reverted before commit: the
+  2026-08-23 entry below rejected it because it collides with `fill.ok`'s green on the lesson path,
+  and the owner did not ask for a new hue. "Warm editorial" here means a deeper paper canvas
+  (`#f3ede2`), warmer cards (`#fffcf5`), serif app name, and **featured cards** with a thin ink
+  outline and hard offset shadow (`--edge-card`, `--shadow-ink`) on the one or two things a screen
+  is about. The light worst-case text contrast moved from 5.61:1 to 5.21:1, still above 4.5:1 (§28).
+- **`--edge-card` is not a `--line-*` token** because it clears 3:1, and §51a's premise is that no
+  line token does. It frames boxes only.
+- **Revisit when:** the owner wants different tab names (the Review tab kept its existing label
+  rather than "Practice"), or measured use (O-2) shows learners skipping Today.
+
 ## The app's palette is warm, and screen titles are a system serif (2026-08-23, owner-directed)
 
 - **Decision:** `src/index.css`'s two palettes are warm — a cream canvas (`#f8f5f0`) over white cards

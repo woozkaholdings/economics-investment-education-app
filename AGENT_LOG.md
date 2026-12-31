@@ -3608,6 +3608,14 @@ same journey.
 
 ## Run log
 
+### 2026-12-31 (interactive, owner-directed; not a scheduled run) — Today-first redesign of the app's layout and navigation. Four tabs (Today · Courses · Review · Library), a two-level Courses screen, a full-screen lesson reader, and Settings plus the language picker behind a header gear. The record is `DECISIONS.md` § "Today-first navigation". ⛔ Runs: this is the owner's structure, so don't "restore" the three-tab shell or the header language picker.
+
+**What changed:** new `screens/Today.jsx`, `lib/progress.js` (next-lesson logic moved out of Learn, unchanged) and `components/LanguageSelect.jsx`. `Learn.jsx` was rewritten as Courses. `Reference.jsx` is now a row list with Settings apart, and Settings has the picker. `App.jsx`: the tabs, the gear, the immersive reader, and closing a lesson returns to the tab it was opened from. `deepLink.js`: `today` added to `ROUTED_TABS`, and a returning visitor with no hash lands on `today`. Palette: paper canvas/cards plus `--edge-card`/`--shadow-ink`; the accent is unchanged (teal was tried and reverted per the 2026-08-23 decision). 15 new UI keys plus 4 changed values (tab names, Settings), in all five locales. `check-blindspot` and LAUNCH_PLAN §10.1 list Today as a disclaimer surface.
+
+**Verified:** `npm test` exit 0, 0 FAIL, 1 WARN (O-3). §68 caught "1 lessons" in two new templates; they were rephrased to park the count. Build exit 0. Served `dist/` at 375px light: first visit → lesson full-screen → close → Courses with the course open; returning learner ([29,30,16]) → Today, with "Next up" from the money track; Continue → reader (no nav/header) → close → Today; a Today course row → course view with focus on its h1; browser Back closes the course; `#/lesson/35` (locked) → refused, with its notice. At 320px dark ko, and es at 130% text: `scrollWidth` 320 on all four tabs, 0 overflowing elements. es "Biblioteca" now hyphenates in the tab bar instead of breaking mid-word.
+
+**Not verified:** Safari, real keyboard focus rings (Browser pane limits), and 200% browser zoom.
+
 ### 2026-12-31 (scheduled dev-agent; W-20.1(c), the §9.3 claims audit) — All 17 `CLAIMS.md` rows that came due 2026-12-05 are re-measured and moved to 2027-01-30, each with one dated line. Nothing was refuted. `npm test` is back to 1 WARN (O-3's), down from 18.
 
 Rules: W-6.2 n/a (housekeeping, per W-20.1); W-9.4 n/a (no translated string read or changed); W-14.3 n/a (no tally); W-13.1 ok.

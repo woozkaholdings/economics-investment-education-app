@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { forwardRef, useRef } from "react";
-import { fill, font, ink, line, MIN_TAP, radius, shadow, space, surface, type } from "../theme.js";
+import { edge, fill, font, ink, line, MIN_TAP, radius, shadow, space, surface, type } from "../theme.js";
 import Icon from "./Icon.jsx";
 import { reloadOntoPath } from "../lib/deepLink.js";
 
@@ -116,7 +116,17 @@ export function Stack({ gap = space["3"], style, children, ...rest }) {
 }
 
 // ── Card ──────────────────────────────────────────────────────────────────
-export function Card({ padded = true, style, children, ...rest }) {
+// `featured` is the warm editorial card (2026-12-31): a thin ink outline and a
+// hard offset shadow, after the Vocabulary screens in UIUX/. Use it for the one
+// or two things a screen is about — the next lesson, a course — and leave
+// everything else plain, or the outline stops meaning "this one".
+export const featuredCardStyle = {
+  border: `1.5px solid ${edge.card}`,
+  borderRadius: radius.xl,
+  boxShadow: shadow.ink,
+};
+
+export function Card({ padded = true, featured = false, style, children, ...rest }) {
   return (
     <div
       style={{
@@ -125,6 +135,7 @@ export function Card({ padded = true, style, children, ...rest }) {
         borderRadius: radius.lg,
         padding: padded ? space["4"] : 0,
         boxShadow: shadow.raised,
+        ...(featured ? featuredCardStyle : null),
         ...style,
       }}
       {...rest}
@@ -489,6 +500,49 @@ export const Tile = forwardRef(function Tile(
   );
 });
 
+// ── InlineBar ─────────────────────────────────────────────────────────────
+// A progress bar drawn with spans, for use INSIDE a <button> (a <div> is not
+// phrasing content). Decorative: the same numbers are in the button's text.
+export function InlineBar({ value, max }) {
+  const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  return (
+    <span aria-hidden="true" style={{ display: "block", height: 6, borderRadius: radius.full, background: line.hairline, overflow: "hidden" }}>
+      <span style={{ display: "block", height: "100%", width: `${pct}%`, background: fill.accent, borderRadius: radius.full }} />
+    </span>
+  );
+}
+
+// ── LinkRow ───────────────────────────────────────────────────────────────
+// A full-width row that opens something: icon tile, title, one line of detail,
+// chevron. Added 2026-12-31 by the Today-first redesign for Today's course and
+// look-it-up lists and the Library hub, which used to be a tile grid that
+// wrapped 3 + 2 at 375px. A list reads in one direction and never leaves an
+// orphan tile. Forwards its ref so Library can restore focus to the row a
+// learner opened, as it did for tiles.
+export const LinkRow = forwardRef(function LinkRow({ icon, tone = "accent", title, detail, onClick, children }, ref) {
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={onClick}
+      style={{
+        display: "flex", alignItems: "center", gap: space["3"], width: "100%",
+        minHeight: MIN_TAP, padding: space["3"],
+        background: surface.card, border: `1px solid ${line.hairline}`, borderRadius: radius.lg,
+        textAlign: "left", cursor: "pointer", fontFamily: "inherit",
+      }}
+    >
+      <IconTile icon={icon} tone={tone} />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <Text as="span" variant="small" color={ink.strong} style={{ display: "block", fontWeight: 700 }}>{title}</Text>
+        {detail && <Text as="span" variant="caption" color={ink.muted} style={{ display: "block", marginTop: 2 }}>{detail}</Text>}
+        {children}
+      </span>
+      <span style={{ color: ink.muted, display: "flex" }}><Icon name="chevronRight" size="1.1em" /></span>
+    </button>
+  );
+});
+
 // ── TileGrid ──────────────────────────────────────────────────────────────
 // Two columns at every width this app supports (APP_MAX_WIDTH is 460) — but
 // only while two columns actually FIT. The previous `1fr 1fr` promised two
@@ -592,7 +646,7 @@ export function Steps({ items, doneLabel, style }) {
 // is dropped and the space goes to the lesson title instead.
 export function ResumeCard({ eyebrow, title, meta, progressValue, progressMax, progressLabel, action, onAction }) {
   return (
-    <Card style={{ padding: space["4"] }}>
+    <Card featured style={{ padding: space["5"] }}>
       <Text variant="caption" color={ink.accent} style={{ fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em" }}>
         {eyebrow}
       </Text>

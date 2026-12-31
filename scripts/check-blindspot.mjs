@@ -349,6 +349,7 @@ const readmePath = join(ROOT, "README.md");
   const EXPECTED_SURFACES = [
     "src/App.jsx",                              // the first-launch modal
     "src/screens/Learn.jsx",
+    "src/screens/Today.jsx",                    // the home screen, added 2026-12-31
     "src/screens/LessonReader.jsx",
     "src/screens/Practice.jsx",
     "src/screens/Reference.jsx",                // the hub, added 2026-08-17

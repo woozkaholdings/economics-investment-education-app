@@ -38,7 +38,12 @@
 
 import { useEffect, useRef } from "react";
 
-export const ROUTED_TABS = ["learn", "practice", "reference"];
+// "today" was added 2026-12-31 by the owner-directed Today-first redesign:
+// a home screen (next lesson, review due, course progress) in front of the
+// course list. The other three keys keep their names so every existing link
+// still works; only their labels changed (Learn → Courses, Reference →
+// Library). `#/learn` is still the course list and still PATH_HASH.
+export const ROUTED_TABS = ["today", "learn", "practice", "reference"];
 
 /**
  * Parse a location hash into `{ tab, lessonId }`, or null when it names no
@@ -165,7 +170,9 @@ export function resolveRoute(hash, lessons, isUnlocked) {
  */
 export function initialRoute(hash, lessons, isUnlocked, isFirstVisit) {
   const route = parseRoute(hash);
-  if (!route) return { tab: "learn", reading: isFirstVisit ? 0 : null, missed: null };
+  // No link: a first-time visitor still opens straight into the first lesson
+  // (§3.2); a returning one opens on Today, the home screen since 2026-12-31.
+  if (!route) return isFirstVisit ? { tab: "learn", reading: 0, missed: null } : { tab: "today", reading: null, missed: null };
 
   const resolved = resolveRoute(hash, lessons, isUnlocked);
   const lessonLinkFailed = route.lessonId !== null && resolved.reading === null;

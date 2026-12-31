@@ -6,7 +6,22 @@ export default {
     // `tabReference` and `reviewTitle` (App.jsx renders the middle tab from
     // `reviewTitle`, not from a `tabPractice` — that key existed, was never
     // read, and was deleted 2026-08-30).
-    tabLearn: "Learn",
+    tabLearn: "Courses",
+    // Today-first redesign, 2026-12-31.
+    tabToday: "Today",
+    todaySub: "Your next lesson and what's due for review",
+    reviewNoneDue: "Nothing due",
+    reviewOpen: "Open review",
+    lessonsDoneTemplate: "Lessons done: {done}/{total}",
+    yourCourses: "Your courses",
+    lookItUp: "Look it up",
+    coursesSub: "Pick a course. The first one is the main path.",
+    allCourses: "All courses",
+    courseLessonsTemplate: "Lessons: {n}",
+    courseMinutesTemplate: "≈{n} min total",
+    courseDoneTemplate: "Done: {n}",
+    courseComplete: "Course complete",
+    settingsOpenLabel: "Settings",
     // Home
     welcomeTitle: "Welcome to Economic Cycles",
     welcomeSub: "Learn how the economy really works — step by step",
@@ -129,11 +144,11 @@ export default {
     // higher, but that flips sign under some shifts, so QE gets no clause.
     qeNarrative: "On paper: Fed BUYS bonds → money in → yields ↓ → stocks ↑↑ → USD ↓",
     qtNarrative: "On paper: Fed LETS bonds mature → money out → yields ↑ → stocks ↓ → USD ↑ — yet stocks ended both QT rounds higher",
-    aboutTabLabel: "About",
+    aboutTabLabel: "Settings",
     fontSizeLabel: "Text Size",
     aboutBody: "Economic Cycles teaches how economic cycles, interest rates, and market phases work, using historical patterns and principles popularized by economists and investors. It is an educational tool only — it doesn't collect accounts or personal data, and nothing in it is personalized investment, legal, or tax advice.",
     firstLaunchTitle: "Welcome to Economic Cycles", firstLaunchOk: "Got it, let's start",
-    tabReference: "Reference",
+    tabReference: "Library",
     backLabel: "Back",
     bookmarkAdd: "Save term", bookmarkRemove: "Remove from saved", bookmarkedLabel: "Saved",
     lessonTermsLabel: "Terms in this section",
@@ -168,7 +183,7 @@ export default {
     refMarketsBlurb: "What the signals mean",
     refSectorsBlurb: "Eleven sectors, ranked",
     refParentsBlurb: "For grown-ups teaching kids",
-    refAboutBlurb: "Text size, theme, and this app",
+    refAboutBlurb: "Language, text size, theme, and this app",
     quizExit: "Leave this review",
     howReviewTitle: "How review works",
     howReviewStep1: "Answer a lesson's check",

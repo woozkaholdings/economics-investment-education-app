@@ -44,7 +44,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
-import { Disclaimer, Text, Tile, TileGrid } from "../components/ui.jsx";
+import LanguageSelect from "../components/LanguageSelect.jsx";
+import { Disclaimer, LinkRow, Text } from "../components/ui.jsx";
 import { useDismissOnBack } from "../lib/deepLink.js";
 import { family, ink, MIN_TAP, space } from "../theme.js";
 import Glossary from "./reference/Glossary.jsx";
@@ -53,9 +54,18 @@ import ParentGuide from "./reference/ParentGuide.jsx";
 import Sectors from "./reference/Sectors.jsx";
 import Settings from "./reference/Settings.jsx";
 
-export default function Reference({ t, lang, fontScale, setFontScale, themeMode, setThemeMode }) {
+// REDESIGNED AGAIN 2026-12-31 (owner-directed Today-first redesign): the tab
+// is now "Library". Settings left the tile grid for a row of its own below it
+// — it is not something you look up — and it now carries the language picker,
+// which used to sit in the header on every screen. The header's gear opens it
+// directly through `sectionRequest` ({ key, n }; `n` changes on every tap so
+// a second tap while already on this tab still lands).
+export default function Reference({ t, lang, setLang, fontScale, setFontScale, themeMode, setThemeMode, sectionRequest = null }) {
   // null = the hub itself. Every other value is a pushed section.
-  const [section, setSection] = useState(null);
+  const [section, setSection] = useState(sectionRequest?.key ?? null);
+  useEffect(() => {
+    if (sectionRequest?.key) setSection(sectionRequest.key);
+  }, [sectionRequest]);
   const headingRef = useRef(null);
   const tileRefs = useRef({});
   const [returnFocusSection, setReturnFocusSection] = useState(null);
@@ -120,11 +130,21 @@ export default function Reference({ t, lang, fontScale, setFontScale, themeMode,
     about: {
       label: t.aboutTabLabel, icon: "info", blurb: t.refAboutBlurb,
       render: () => (
-        <Settings
-          t={t}
-          fontScale={fontScale} setFontScale={setFontScale}
-          themeMode={themeMode} setThemeMode={setThemeMode}
-        />
+        <>
+          {/* Language first: it is the setting that decides whether the rest
+              of this screen is readable at all. */}
+          <div style={{ marginBottom: space["5"] }}>
+            <label htmlFor="settings-language" style={{ display: "block", marginBottom: space["2"] }}>
+              <Text as="span" variant="small" color={ink.strong} style={{ fontWeight: 700 }}>{t.langLabel}</Text>
+            </label>
+            <LanguageSelect id="settings-language" t={t} lang={lang} setLang={setLang} style={{ width: "100%" }} />
+          </div>
+          <Settings
+            t={t}
+            fontScale={fontScale} setFontScale={setFontScale}
+            themeMode={themeMode} setThemeMode={setThemeMode}
+          />
+        </>
       ),
     },
   };
@@ -175,18 +195,32 @@ export default function Reference({ t, lang, fontScale, setFontScale, themeMode,
         {t.refHubSub}
       </Text>
 
-      <TileGrid>
-        {Object.entries(sections).map(([key, s]) => (
-          <Tile
-            key={key}
-            ref={(el) => { tileRefs.current[key] = el; }}
-            icon={s.icon}
-            label={s.label}
-            sublabel={s.blurb}
-            onClick={() => setSection(key)}
-          />
+      {/* Rows, not tiles (2026-12-31): four tiles wrapped 3 + 1 at 375px.
+          Settings sits apart below the reference material — it is not
+          something you look up. */}
+      <ul role="list" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: space["2"] }}>
+        {Object.entries(sections).filter(([key]) => key !== "about").map(([key, s]) => (
+          <li key={key}>
+            <LinkRow
+              ref={(el) => { tileRefs.current[key] = el; }}
+              icon={s.icon}
+              title={s.label}
+              detail={s.blurb}
+              onClick={() => setSection(key)}
+            />
+          </li>
         ))}
-      </TileGrid>
+      </ul>
+      <div style={{ marginTop: space["5"] }}>
+        <LinkRow
+          ref={(el) => { tileRefs.current.about = el; }}
+          icon="settings"
+          tone="neutral"
+          title={sections.about.label}
+          detail={sections.about.blurb}
+          onClick={() => setSection("about")}
+        />
+      </div>
 
       {/* §10.1. The hub is a screen a learner can now sit on: before this
           redesign Reference always rendered a sub-screen immediately, so

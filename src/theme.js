@@ -88,7 +88,14 @@ export const shadow = {
   raised: "var(--shadow-raised)",
   overlay: "var(--shadow-overlay)",
   lifted: "var(--shadow-lifted)",
+  // Hard offset shadow for featured cards (warm editorial redesign, 2026-12-31).
+  ink: "var(--shadow-ink)",
 };
+
+// The outline of a featured card. Not a `line` token on purpose: it clears
+// 3:1, and check-data.mjs §51a holds that no `line.*` token does. It frames a
+// box and never draws data, so §51b's rule about meaningful graphics is moot.
+export const edge = { card: "var(--edge-card)" };
 
 // ── Type ──────────────────────────────────────────────────────────────────
 // `family` is set on the two largest scales only. Screen titles carry the

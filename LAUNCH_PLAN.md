@@ -643,9 +643,11 @@ it, build the smallest test this week. Never sit in ambiguity longer than a week
 - **10.1 Financial-advice adjacency** — *closed 2026-08-02.* All per-phase "best investments / avoid"
   language reworded to historical and descriptive framing. **Standing rule:** general and historical,
   never personal. A lawyer's hour before store launch (~$200–300) remains cheap insurance.
-  **Where the disclaimer renders — seven screens plus the first-launch modal:** Learn, the lesson
-  reader, Practice, the Reference hub, and Reference's Market signals, Sector performance and About
-  sub-screens; the modal is in `src/App.jsx`. *The Reference hub was added 2026-08-17 with the
+  **Where the disclaimer renders — eight screens plus the first-launch modal:** Today, Learn (shown
+  as "Courses"), the lesson reader, Practice, the Reference hub (shown as "Library"), and Reference's
+  Market signals, Sector performance and About sub-screens; the modal is in `src/App.jsx`. *Today
+  was added 2026-12-31 by the owner-directed Today-first redesign, and carries it because it now
+  names a lesson and links to the market dashboard.* *The Reference hub was added 2026-08-17 with the
   UIUX redesign: the tab strip it replaced always opened a sub-screen, so whether this screen carried
   the disclaimer depended on which sub-screen the strip defaulted to — and the default, Glossary,
   does not render one.* This list is enforced by `scripts/check-blindspot.mjs`, not maintained by

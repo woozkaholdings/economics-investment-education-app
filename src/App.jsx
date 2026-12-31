@@ -1,16 +1,22 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // APP SHELL
 //
-// Three destinations — Learn, Practice, Reference — plus a pushed lesson
-// reader. See LAUNCH_PLAN §3.1 for why this replaced the prototype's four
-// tabs: the lesson list appeared on two of them, and the quiz and glossary
-// were filed under a generic "More".
+// Four destinations — Today, Courses, Review, Library — plus a pushed lesson
+// reader. Until 2026-12-31 there were three (Learn, Practice, Reference; see
+// LAUNCH_PLAN §3.1 for why those replaced the prototype's four). The
+// owner-directed Today-first redesign added Today as the home screen and
+// renamed the other two on screen only: their route keys are unchanged
+// (`learn`, `reference`), so every existing link still resolves.
+//
+// The lesson reader is now full-screen: header and tab bar are not rendered
+// while a lesson is open (Duolingo/Babbel pattern from the Mobbin research).
+// The reader carries its own Back, and browser Back still closes it.
 //
 // This app is authored here. `economic-cycles-v5.jsx` and `-v6.jsx` at the
 // repository root are reference material and are deliberately not imported.
 // ═══════════════════════════════════════════════════════════════════════════
 
-import { forwardRef, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { lessonsByTrack } from "./content/lessons.js";
 import { EVENTS, track } from "./lib/analytics.js";
 import { chunk, isChunkLoadError } from "./lib/chunkError.js";
@@ -20,8 +26,10 @@ import { useAppState } from "./lib/useAppState.js";
 import Icon from "./components/Icon.jsx";
 import { Announcer, AppError, Button, Card, EmptyState, LoadFailure, Note, Text } from "./components/ui.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
-import { APP_MAX_WIDTH, fill, ink, line, MIN_TAP, radius, shadow, space, surface } from "./theme.js";
+import LanguageSelect from "./components/LanguageSelect.jsx";
+import { APP_MAX_WIDTH, family, fill, ink, line, MIN_TAP, radius, shadow, space, surface } from "./theme.js";
 import Learn from "./screens/Learn.jsx";
+import Today from "./screens/Today.jsx";
 
 // Practice and Reference (plus its five sub-screens and their content
 // modules — glossary, kids guide, sectors, economic signals, market copy)
@@ -85,42 +93,8 @@ function ScreenBoundary({ t, children }) {
   return <ErrorBoundary fallback={<AppError t={t} />}>{children}</ErrorBoundary>;
 }
 
-const LANGUAGES = [
-  { code: "en", name: "English" },
-  { code: "es", name: "Español" },
-  { code: "ko", name: "한국어" },
-  { code: "zh", name: "中文" },
-  { code: "ja", name: "日本語" },
-];
-
-// The language picker. One component because it renders in two places — the
-// header and the first-run notice — and two copies of the option list would be
-// free to drift. Non-English stays marked beta until a native speaker reviews
-// it (LAUNCH_PLAN §3.5 / §10.4).
-const LanguageSelect = forwardRef(function LanguageSelect({ t, lang, setLang }, ref) {
-  return (
-    <select
-      ref={ref}
-      value={lang}
-      onChange={(e) => setLang(e.target.value)}
-      aria-label={t.langLabel}
-      style={{
-        background: surface.card, color: ink.body,
-        border: `1px solid ${line.strong}`, borderRadius: radius.sm,
-        padding: `4px ${space["2"]}px`, fontSize: "0.75rem", cursor: "pointer",
-        // 27px before this. The one control on every screen in the app,
-        // and the only way to reach four of the five languages.
-        minHeight: MIN_TAP,
-      }}
-    >
-      {LANGUAGES.map((l) => (
-        <option key={l.code} value={l.code}>
-          {l.name}{l.code !== "en" ? " (Beta)" : ""}
-        </option>
-      ))}
-    </select>
-  );
-});
+// The language picker lives in components/LanguageSelect.jsx since
+// 2026-12-31; it renders here (first-run notice) and in Library › Settings.
 
 // ── First-run notice ──────────────────────────────────────────────────────
 // Required before first use by LAUNCH_PLAN §10.1.
@@ -281,11 +255,14 @@ function PracticeCoachMark({ t, onOpenPractice, onDismiss }) {
           <Icon name="x" size="1rem" />
         </button>
       </div>
-      {/* Small pointer triangle, aimed at the Practice tab beneath it. */}
+      {/* Small pointer triangle, aimed at the Review tab beneath it. With four
+          tabs Review is the third, centred at 62.5% of the bar; the coach mark
+          is centred on the same axis, so the same percentage lands within a
+          few px of it at every width (measured at 375px: 227.5 vs 230.4). */}
       <div
         aria-hidden="true"
         style={{
-          width: 0, height: 0, margin: "0 auto",
+          width: 0, height: 0, marginLeft: "calc(62.5% - 7px)",
           borderLeft: "7px solid transparent", borderRight: "7px solid transparent",
           borderTop: `7px solid ${surface.card}`,
         }}
@@ -344,6 +321,9 @@ export default function App() {
   const [tab, setTab] = useState(opening.current.tab);
   // null = showing the path; a number = reading that lesson.
   const [reading, setReading] = useState(opening.current.reading);
+  // Full-screen reader: no header, no tab bar, no skip link (it targets the
+  // tab bar) while a lesson is open.
+  const immersive = tab === "learn" && reading !== null;
   // The lesson link this load (or this hashchange) could not honor, so the
   // path can say so instead of silently absorbing it — see deepLink.js's
   // `resolveRoute` for the measurement and for why this is not the unlock
@@ -363,6 +343,16 @@ export default function App() {
   // `onNavigate={setReading}`, so a learner can walk from one lesson to the next
   // and close from a different row than the one they clicked.
   const [returnFocusIndex, setReturnFocusIndex] = useState(null);
+  // Which course Courses should open on when Today sends the learner to one.
+  // Read once by Learn's initial state (the screen remounts per tab), and
+  // cleared by every plain tab tap so it cannot reopen a course later.
+  const [initialCourse, setInitialCourse] = useState(null);
+  // The header's gear: asks Library to open Settings. `n` makes each tap a
+  // new object, so tapping it again while already on Library still lands.
+  const [sectionRequest, setSectionRequest] = useState(null);
+  // The tab a lesson was opened from, so closing it returns there (Today or
+  // Courses). A ref: it changes nothing on screen until the close.
+  const readingFrom = useRef("learn");
 
   const scrollTop = useCallback(() => {
     try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch { /* older browsers */ }
@@ -398,7 +388,9 @@ export default function App() {
     const ro = new ResizeObserver(publish);
     ro.observe(nav);
     return () => { ro.disconnect(); };
-  }, []);
+    // Re-run when the reader closes: the nav is not rendered while a lesson
+    // is open, and a first visit opens straight into one.
+  }, [immersive]);
 
   // Keeps the address bar in step with `tab`/`reading` and handles Back,
   // Forward, and a pasted `#/lesson/12`. The whole web-routing surface is
@@ -423,7 +415,10 @@ export default function App() {
 
   // Opening any lesson answers the notice — the learner has moved on, and a
   // stale "that link didn't work" waiting on the path behind them is noise.
-  const openLesson = useCallback((index) => { setReading(index); setTab("learn"); setLinkMiss(null); }, []);
+  const openLesson = useCallback((index) => {
+    readingFrom.current = tab === "today" ? "today" : "learn";
+    setReading(index); setTab("learn"); setLinkMiss(null);
+  }, [tab]);
   const clearReturnFocus = useCallback(() => { setReturnFocusIndex(null); }, []);
   // No `scrollTop()` here any more, and that is the one behavioral trade in
   // this change rather than an oversight. Scrolling to the top of the path and
@@ -435,9 +430,17 @@ export default function App() {
   // price of a focus ring parked off-screen, which is WCAG 2.4.7's problem
   // rather than a fix for it.
   const closeLesson = useCallback(() => {
+    if (readingFrom.current === "today") {
+      // Today has no lesson rows to hand focus back to; it scrolls to its top.
+      readingFrom.current = "learn";
+      setReading(null);
+      setTab("today");
+      scrollTop();
+      return;
+    }
     setReturnFocusIndex(reading);
     setReading(null);
-  }, [reading]);
+  }, [reading, scrollTop]);
 
   const goToTab = useCallback((key) => {
     // Tapping the tab you are already on means "take me to the root of this
@@ -448,6 +451,7 @@ export default function App() {
     // all until this call. `dismissAllPushed` is the same close path Back
     // already runs, so a re-tap and a Back agree about what "close this" does.
     if (key === tab) dismissAllPushed();
+    setInitialCourse(null);
     setTab(key);
     setReading(null);   // leaving Learn always exits the reader
     // A tab tap is not "back out of this lesson", so it never asks the path to
@@ -462,8 +466,20 @@ export default function App() {
     if (key === "practice" && showPracticeCoachMark) dismissPracticeCoachMark();
   }, [tab, scrollTop, showPracticeCoachMark, dismissPracticeCoachMark]);
 
+  // Today → one course, opened directly.
+  const openCourse = useCallback((trackKey) => {
+    goToTab("learn");
+    setInitialCourse(trackKey);
+  }, [goToTab]);
+  // Today / the header → one Library section, opened directly.
+  const openLibrary = useCallback((key) => {
+    goToTab("reference");
+    setSectionRequest({ key, n: Date.now() });
+  }, [goToTab]);
+
   const tabs = [
-    { key: "learn", label: t.tabLearn, icon: "book" },
+    { key: "today", label: t.tabToday, icon: "home" },
+    { key: "learn", label: t.tabLearn, icon: "layers" },
     { key: "practice", label: t.reviewTitle, icon: "target" },
     { key: "reference", label: t.tabReference, icon: "library" },
   ];
@@ -507,7 +523,7 @@ export default function App() {
   // Drives the coach mark AND its announcement; see the render site below for
   // why it is one value rather than two copies of the same expression.
   const coachMarkVisible =
-    !showDisclaimer && showPracticeCoachMark && tab === "learn" && reading === null;
+    !showDisclaimer && showPracticeCoachMark && tab === "today" && reading === null;
 
   return (
     <div style={{ maxWidth: APP_MAX_WIDTH, margin: "0 auto", minHeight: "100vh", background: surface.canvas, display: "flex", flexDirection: "column" }}>
@@ -532,6 +548,7 @@ export default function App() {
           Target is the ACTIVE tab button rather than the <nav> box, so arrow
           keys work immediately (roving tabindex) instead of costing one more
           Tab to get off a `tabindex=-1` wrapper. */}
+      {!immersive && (
       <button
         {...behindDialog}
         type="button"
@@ -553,6 +570,7 @@ export default function App() {
       >
         {t.skipToNav}
       </button>
+      )}
 
       {showDisclaimer && <FirstRunNotice t={t} lang={lang} setLang={setLang} onDismiss={dismissDisclaimer} />}
       {/* The announcer is mounted for the life of the app and empty until the
@@ -566,47 +584,35 @@ export default function App() {
         <PracticeCoachMark t={t} onOpenPractice={() => goToTab("practice")} onDismiss={dismissPracticeCoachMark} />
       )}
 
-      {/* Header — a quiet bar, not a colored banner. */}
+      {/* Header — a quiet bar: the app's name and a gear for Settings.
+          The language picker that sat here on every screen moved into
+          Settings on 2026-12-31 (it is still in the first-run notice, where a
+          new reader needs it before anything else). Not rendered while a
+          lesson is open: the reader is full-screen.
+
+          THE APP'S NAME WRAPS; IT IS NOT CUT (2026-11-06): measured at 320px,
+          the name was cut in en and es from 115% text size up when it was one
+          line. It takes the space the gear leaves and clamps at two lines,
+          the backstop for 200% browser zoom (a11y-sweep exclusion 3). */}
+      {!immersive && (
       <header
         {...behindDialog}
         style={{
           position: "sticky", top: 0, zIndex: 100,
           display: "flex", alignItems: "center", justifyContent: "space-between", gap: space["3"],
-          flexWrap: "wrap",
-          padding: `${space["3"]}px ${space["4"]}px`,
+          padding: `${space["2"]}px ${space["4"]}px`,
           background: surface.canvas,
           borderBottom: `1px solid ${line.hairline}`,
         }}
       >
-        {/* THE APP'S NAME WRAPS; IT IS NOT CUT. From the 2026-08-04 rebuild
-            until 2026-11-06 it was one line (`nowrap` + ellipsis), which undid
-            what the pre-rebuild app had been checked for on purpose at 320px
-            and the 130% text size: "the header title wraps to two lines
-            gracefully rather than clipping". Measured on the built app
-            2026-11-06 at 320px: the name was cut in en and es from 115% up and
-            in ja at 130% ("Economic Cycles" showed 102 of its 147px); at 375px
-            es was cut at 130%. The 130% step exists for readers who need
-            bigger text, and they were the ones losing the name.
-            Three parts, each measured:
-              - The name takes the space the picker leaves (`flex: 1 1 0%`) and
-                wraps inside it, to at most two lines.
-              - `minWidth: min-content` + the header's `flexWrap`: when the
-                name's LONGEST WORD cannot fit beside the picker, the picker
-                drops to its own row instead of the word being broken. That is
-                es at 320px/130%, where "Económicos" needs 105.5px and the box
-                beside the picker is 102px. `overflowWrap: anywhere` would have
-                broken it mid-word, because `anywhere` (unlike `break-word`)
-                shrinks min-content and so would never trigger the wrap.
-              - The two-line clamp is the backstop for 200% browser zoom, which
-                scripts/a11y-sweep.js measures (its exclusion 3). */}
-        <div style={{ display: "flex", alignItems: "center", gap: space["2"], flex: "1 1 0%", minWidth: "min-content" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: space["2"], flex: "1 1 0%", minWidth: 0 }}>
           <span style={{ color: ink.accent, display: "flex" }}><Icon name="path" size="1.15rem" /></span>
           <Text
             as="span"
             variant="small"
             color={ink.strong}
             style={{
-              fontWeight: 700,
+              fontWeight: 700, fontFamily: family.display,
               display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2,
               overflow: "hidden", overflowWrap: "break-word",
             }}
@@ -614,15 +620,21 @@ export default function App() {
             {t.appTitle}
           </Text>
         </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: space["3"], flexShrink: 0, marginLeft: "auto" }}>
-          {/* Progress deliberately lives on the Learn screen only. Repeating it
-              here squeezed the title into an ellipsis at 375px, and duplicating
-              a number is exactly what §3.1 removed from the old Home/Learn
-              split. */}
-          <LanguageSelect t={t} lang={lang} setLang={setLang} />
-        </div>
+        <button
+          type="button"
+          onClick={() => openLibrary("about")}
+          aria-label={t.settingsOpenLabel}
+          style={{
+            flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center",
+            width: MIN_TAP, height: MIN_TAP, borderRadius: radius.full,
+            background: "transparent", border: `1px solid ${line.hairline}`,
+            color: ink.body, cursor: "pointer",
+          }}
+        >
+          <Icon name="settings" size="1.2rem" />
+        </button>
       </header>
+      )}
 
       {/* Screen.
 
@@ -637,7 +649,7 @@ export default function App() {
         // Bottom padding clears the floating nav (12px offset + up to 73px of
         // pill at the 1.3x text scale) with room to spare, so the last row of
         // a screen is never parked under it.
-        style={{ flex: 1, display: "flex", padding: `${space["4"]}px ${space["4"]}px 112px` }}
+        style={{ flex: 1, display: "flex", padding: `${space["4"]}px ${space["4"]}px ${immersive ? space["6"] : 112}px` }}
       >
         <div
           id={`panel-${tab}`}
@@ -719,11 +731,19 @@ export default function App() {
           </Note>
         )}
         <ScreenBoundary t={t} key={tab}>
+          {tab === "today" && (
+            <Today
+              t={t} lang={lang} lessons={lessons} completedLessons={completedLessons}
+              streak={streak} review={review} openLesson={openLesson}
+              goToReview={() => goToTab("practice")}
+              openCourse={openCourse} openLibrary={openLibrary}
+            />
+          )}
           {tab === "learn" && reading === null && (
             <Learn
               t={t} lang={lang} lessons={lessons} completedLessons={completedLessons}
-              isUnlocked={isUnlocked} streak={streak} openLesson={openLesson}
-              goToReview={() => goToTab("practice")}
+              isUnlocked={isUnlocked} openLesson={openLesson}
+              initialTrack={initialCourse}
               returnFocusIndex={returnFocusIndex}
               onReturnFocusHandled={clearReturnFocus}
               scrollTop={scrollTop}
@@ -751,7 +771,8 @@ export default function App() {
           {tab === "reference" && (
             <AsyncScreen t={t}>
               <Reference
-                t={t} lang={lang}
+                t={t} lang={lang} setLang={setLang}
+                sectionRequest={sectionRequest}
                 fontScale={fontScale} setFontScale={setFontScale}
                 themeMode={themeMode} setThemeMode={setThemeMode}
               />
@@ -775,6 +796,7 @@ export default function App() {
           three labels stay legible at the 1.3x font scale, and the safe-area
           inset is now added to the offset rather than used as padding, so the
           pill clears the home indicator instead of sitting on it. */}
+      {!immersive && (
       <nav
         {...behindDialog}
         ref={navRef}
@@ -874,12 +896,18 @@ export default function App() {
               }}
             >
               <Icon name={item.icon} size="1.35rem" strokeWidth={active ? 2.2 : 1.7} />
-              <span style={{ fontSize: "0.6875rem", fontWeight: active ? 700 : 500, overflowWrap: "anywhere", textAlign: "center" }}>{item.label}</span>
+              {/* `hyphens: auto` (2026-12-31): with four tabs a label gets ~70px at
+                  320px, and es "Biblioteca" at 130% text broke as "Bibliotec / a".
+                  Hyphenation breaks at a syllable first; `anywhere` stays the
+                  last resort so nothing can overflow. Needs <html lang>, which
+                  useAppState sets. */}
+              <span style={{ fontSize: "0.6875rem", fontWeight: active ? 700 : 500, overflowWrap: "anywhere", hyphens: "auto", WebkitHyphens: "auto", textAlign: "center", maxWidth: "100%" }}>{item.label}</span>
             </button>
           );
         })}
         </div>
       </nav>
+      )}
     </div>
   );
 }
